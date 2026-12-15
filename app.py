@@ -213,6 +213,7 @@ def admin():
     data = all_content()
     return render_template("admin.html", data=data)
 
+init_db()
 
 if __name__ == "__main__":
     init_db()
