@@ -1,23 +1,31 @@
 import os
 import sqlite3
+import base64
+import io
+import time
 from functools import wraps
 from flask import (Flask, render_template, request, redirect, url_for,
                    session, flash)
 from werkzeug.utils import secure_filename
 from werkzeug.exceptions import RequestEntityTooLarge
+from PIL import Image
+
+# ----- Абсолютные пути к папке проекта (чтобы работало и на Render) -----
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
 app.secret_key = "supersecretkey_change_me"
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
+app.config["MAX_FORM_MEMORY_SIZE"] = 10 * 1024 * 1024
 
-UPLOAD_FOLDER = os.path.join("static", "uploads")
+UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
 ALLOWED_EXT = {"png", "jpg", "jpeg", "gif", "webp"}
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 ADMIN_LOGIN = "admin"
 ADMIN_PASSWORD = "admin123"
-DB_PATH = "database.db"
+DB_PATH = os.path.join(BASE_DIR, "database.db")
 
 
 def get_db():
@@ -107,7 +115,6 @@ def allowed_file(filename):
 
 
 def save_uploaded_file(file, key, add_img_suffix=True):
-    """Сохраняет файл под постоянным именем и пишет в БД."""
     if file and file.filename and allowed_file(file.filename):
         ext = file.filename.rsplit(".", 1)[1].lower()
         filename = f"{key}.{ext}"
@@ -191,19 +198,13 @@ def admin():
     if request.method == "POST":
         save_all_content(request.form)
 
-        # Поля обычных картинок: name="file_avatar", "file_about", "file_hobby1"...
         for key in request.files:
             file = request.files[key]
             if file and file.filename:
                 if key.startswith("file_"):
-                    raw = key[5:]  # например hobby1
-                    if raw.startswith("hobby") and raw != "hobby":
-                        # обложка увлечения
-                        save_uploaded_file(file, raw, add_img_suffix=True)
-                    else:
-                        save_uploaded_file(file, raw, add_img_suffix=True)
+                    raw = key[5:]
+                    save_uploaded_file(file, raw, add_img_suffix=True)
                 elif key.startswith("extra_"):
-                    # extra_hobby1_img1
                     raw = key[6:]
                     save_uploaded_file(file, raw, add_img_suffix=False)
 
@@ -213,8 +214,9 @@ def admin():
     data = all_content()
     return render_template("admin.html", data=data)
 
+
+# ----- Инициализация БД при импорте (важно для gunicorn на Render) -----
 init_db()
 
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)
