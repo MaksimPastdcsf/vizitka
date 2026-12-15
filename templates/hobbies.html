@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ intro }}</h1>
+<div class="hobby-grid">
+    {% for item in items %}
+    <a class="hobby-card" href="{{ url_for('hobby', num=item.num) }}">
+        {% if item.img %}
+            <img src="{{ url_for('static', filename='uploads/' + item.img) }}">
+        {% endif %}
+        <span>{{ item.title }}</span>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

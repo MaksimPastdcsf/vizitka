@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="card">
+    <p class="text">{{ text }}</p>
+    {% if img %}
+    <div class="img-frame">
+        <img src="{{ url_for('static', filename='uploads/' + img) }}"
+             class="about-photo"
+             data-maxw="{{ maxw }}"
+             style="width: 100%;">
+    </div>
+    {% endif %}
+</div>
+<script>
+    document.querySelectorAll('.about-photo').forEach(function(el) {
+        var w = el.dataset.maxw;
+        if (w) el.style.maxWidth = w + 'px';
+    });
+</script>
+{% endblock %}

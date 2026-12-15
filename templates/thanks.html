@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Спасибо за внимание!</h1>
+<div class="card">
+    <p class="text">{{ text }}</p>
+    {% if img %}
+    <div class="img-frame"><img src="{{ url_for('static', filename='uploads/' + img) }}"></div>
+    {% endif %}
+</div>
+{% endblock %}

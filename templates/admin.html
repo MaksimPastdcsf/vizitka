@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Админ-панель</h1>
+{% with messages = get_flashed_messages() %}
+    {% for m in messages %}<p class="flash">{{ m }}</p>{% endfor %}
+{% endwith %}
+<a class="btn" href="{{ url_for('logout') }}">Выйти</a>
+
+<form method="post" enctype="multipart/form-data" class="admin-form">
+    <h3>Тексты</h3>
+    {% for key, value in data.items() %}
+        {% if not key.endswith('_img') and not key.endswith('_img1') and not key.endswith('_img2') and not key.endswith('_img3') and not key.endswith('_maxw') %}
+        <label>{{ key }}</label>
+        <textarea name="text_{{ key }}">{{ value }}</textarea>
+        {% endif %}
+    {% endfor %}
+
+    <h3>Размер фото в «Обо мне»</h3>
+    <label>Максимальная ширина (px)</label>
+    <input type="number" name="text_about_img_maxw" value="{{ data.get('about_img_maxw', '600') }}" min="100" max="2000">
+
+    <h3>Обложки и аватар</h3>
+    {% set main_photos = [
+        ('avatar', 'Аватар (главная)'),
+        ('about', 'Фото в «Обо мне»'),
+        ('hobby1', 'Увлечение 1 — обложка'),
+        ('hobby2', 'Увлечение 2 — обложка'),
+        ('hobby3', 'Увлечение 3 — обложка'),
+        ('hobby4', 'Увлечение 4 — обложка'),
+        ('hobby5', 'Увлечение 5 — обложка'),
+        ('thanks', 'Фото на странице «Благодарность»')
+    ] %}
+
+    {% for field_key, field_label in main_photos %}
+    <div class="photo-row">
+        <label>{{ field_label }}</label>
+        <input type="file" accept="image/*" name="file_{{ field_key }}">
+        {% if data.get(field_key ~ '_img') %}
+        <div class="crop-preview">
+            <img src="{{ url_for('static', filename='uploads/' + data.get(field_key ~ '_img')) }}" style="max-width:140px;border-radius:8px;margin-top:8px;">
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <h3>Дополнительные фото увлечений (до 3 на увлечение)</h3>
+    {% set extra_fields = [
+        ('hobby1_img1', 'Увлечение 1 — фото 1'),
+        ('hobby1_img2', 'Увлечение 1 — фото 2'),
+        ('hobby1_img3', 'Увлечение 1 — фото 3'),
+        ('hobby2_img1', 'Увлечение 2 — фото 1'),
+        ('hobby2_img2', 'Увлечение 2 — фото 2'),
+        ('hobby2_img3', 'Увлечение 2 — фото 3'),
+        ('hobby3_img1', 'Увлечение 3 — фото 1'),
+        ('hobby3_img2', 'Увлечение 3 — фото 2'),
+        ('hobby3_img3', 'Увлечение 3 — фото 3'),
+        ('hobby4_img1', 'Увлечение 4 — фото 1'),
+        ('hobby4_img2', 'Увлечение 4 — фото 2'),
+        ('hobby4_img3', 'Увлечение 4 — фото 3'),
+        ('hobby5_img1', 'Увлечение 5 — фото 1'),
+        ('hobby5_img2', 'Увлечение 5 — фото 2'),
+        ('hobby5_img3', 'Увлечение 5 — фото 3')
+    ] %}
+
+    {% for field_key, field_label in extra_fields %}
+    <div class="photo-row">
+        <label>{{ field_label }}</label>
+        <input type="file" accept="image/*" name="extra_{{ field_key }}">
+        {% if data.get(field_key) %}
+        <div class="crop-preview">
+            <img src="{{ url_for('static', filename='uploads/' + data.get(field_key)) }}" style="max-width:140px;border-radius:8px;margin-top:8px;">
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <button type="submit">Сохранить всё</button>
+</form>
+{% endblock %}

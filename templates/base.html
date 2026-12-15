@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Визитка</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="carbon-border"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}">Главная</a>
+        <a href="{{ url_for('about') }}">Обо мне</a>
+        <a href="{{ url_for('hobbies') }}">Увлечения</a>
+        <a href="{{ url_for('thanks') }}">Благодарность</a>
+        <a href="{{ url_for('contacts') }}">Контакты</a>
+        {% if session.get('admin') %}
+            <a href="{{ url_for('admin') }}">Админка</a>
+        {% endif %}
+    </nav>
+
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <button id="game-btn" class="game-btn">Сыграть в игру</button>
+
+    <div id="game-modal" class="modal hidden">
+        <div class="modal-box">
+            <h3>Пятнашки</h3>
+            <div id="game-board" class="board"></div>
+            <p id="moves">Ходы: 0</p>
+            <button id="restart-btn">Заново</button>
+            <button id="close-btn">Закрыть</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>

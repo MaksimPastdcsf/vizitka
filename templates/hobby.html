@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p class="text">{{ text }}</p>
+
+{% if img1 or img2 or img3 %}
+<div class="hobby-gallery">
+    {% for img in [img1, img2, img3] %}
+        {% if img %}
+        <div class="img-frame">
+            <img src="{{ url_for('static', filename='uploads/' + img) }}" alt="">
+        </div>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+<a class="btn" href="{{ url_for('hobbies') }}">← Назад к увлечениям</a>
+{% endblock %}

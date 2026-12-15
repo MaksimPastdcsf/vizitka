@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <img src="{{ url_for('static', filename='uploads/' + avatar) }}" class="avatar" alt="avatar">
+    <h1>{{ title }}</h1>
+    <p>{{ subtitle }}</p>
+    <div class="buttons">
+        <a class="btn" href="{{ url_for('about') }}">Основная информация</a>
+        <a class="btn" href="{{ url_for('hobbies') }}">Увлечения</a>
+        <a class="btn" href="{{ url_for('thanks') }}">Благодарность</a>
+        <a class="btn" href="{{ url_for('contacts') }}">Контакты</a>
+    </div>
+</section>
+{% endblock %}
